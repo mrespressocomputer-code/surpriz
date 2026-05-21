@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Sadece Senin İçin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&family=Special+Elite&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ana canvas — arka planda sabit -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Giriş overlay -->
+    <div id="login-overlay">
+        <div id="entry-card" class="glass-card hidden">
+            <div class="card-content">
+                <div class="lock-icon-container">
+                    <span class="lock-icon">🤍</span>
+                </div>
+                <h2>Sadece Senin İçin</h2>
+                <p>Bizim için özel olan o tarihi gir,<br>seni bekleyenlere ulaş.</p>
+                <input type="text" id="date-input" placeholder="GÜN/AY/YIL" maxlength="10" inputmode="numeric" autocomplete="off">
+                <button id="login-btn">Kalbine Gir ✨</button>
+                <p id="error-msg" class="hidden">Hatalı tarih, tekrar dene sevgilim 💕</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll edilebilir içerik -->
+    <div id="app-scroll" class="hidden">
+
+        <!-- Bölüm 1: Kalp -->
+        <section id="section-heart">
+            <div id="heart-text" class="hidden">Burada senden başka bir şey yok.</div>
+            <div id="scroll-hint" class="hidden"><span>↓</span></div>
+        </section>
+
+        <!-- Bölüm 2: Çalışıyor -->
+        <section class="story-section" id="section-work">
+            <!-- Kalp ritmi canvas — görsel üstünde -->
+            <canvas class="ecg-canvas" id="ecg-work"></canvas>
+            <div class="story-content">
+                <img src="working.png" alt="Çalışan sevgilin" class="story-img" id="img-work">
+                <p class="typewriter" id="type-work-1"></p>
+                <p class="typewriter" id="type-work-2"></p>
+            </div>
+        </section>
+
+        <!-- Bölüm 3: Uyuyor -->
+        <section class="story-section" id="section-sleep">
+            <canvas class="ecg-canvas" id="ecg-sleep"></canvas>
+            <div class="story-content">
+                <img src="sleeping.png" alt="Uyuyan sevgilin" class="story-img" id="img-sleep">
+                <p class="typewriter" id="type-sleep-1"></p>
+                <p class="typewriter" id="type-sleep-2"></p>
+            </div>
+        </section>
+
+        <!-- Bölüm 4: Çiçek Sipariş -->
+        <section id="section-order">
+            <div class="order-page" id="order-form-page">
+
+                <!-- Başlık -->
+                <div class="order-header">
+                    <span class="order-tag">🌸 Özel Sipariş</span>
+                    <h2 class="order-title">Çiçeğin Geliyor</h2>
+                    <p class="order-sub">&ldquo;Sana bakmanın en güzel hali bir demette saklı.&rdquo;</p>
+                </div>
+
+                <!-- Çiçek Görseli -->
+                <div class="flower-showcase">
+                    <img src="zambak.png" alt="Zambak buketi" class="flower-img" id="flower-img">
+                    <div class="flower-badge">🤍 Zambak</div>
+                </div>
+
+                <!-- Ara Söz -->
+                <p class="order-quote">&ldquo;Her yaprak, sana olan sevgimin bir parçası.&rdquo;</p>
+
+                <!-- Buket Adedi -->
+                <div class="order-section-block">
+                    <label class="order-label">Kaç Buket?</label>
+                    <div class="bouquet-selector">
+                        <button class="bouquet-btn active" data-qty="1">
+                            <span class="btn-num">1</span>
+                            <span class="btn-desc">Seni düşündüm</span>
+                        </button>
+                        <button class="bouquet-btn" data-qty="2">
+                            <span class="btn-num">2</span>
+                            <span class="btn-desc">İkimiz için</span>
+                        </button>
+                        <button class="bouquet-btn" data-qty="4">
+                            <span class="btn-num">4</span>
+                            <span class="btn-desc">Tüm sevgimle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ara Söz -->
+                <p class="order-quote">&ldquo;Seni sevmek, doğru adresi her zaman bilmek gibi.&rdquo;</p>
+
+                <!-- Adres -->
+                <div class="order-section-block">
+                    <label class="order-label">Teslimat Adresi</label>
+                    <div class="address-box">
+                        <span class="address-icon">🏠</span>
+                        <span class="address-text">Ev <span class="address-sub">(kalbime en yakın olan yer)</span></span>
+                        <span class="address-check">✓</span>
+                    </div>
+                </div>
+
+                <!-- Sipariş Butonu -->
+                <button class="order-btn" id="order-btn">
+                    Siparişi Ver 💌
+                </button>
+
+                <p class="order-footer-note">"Bu çiçekler kadar güzelsin sen."</p>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Sipariş Onay Overlay -->
+    <div id="order-success" class="hidden">
+        <div class="success-content">
+            <div class="success-petals" id="success-petals"></div>
+            <div class="success-icon">🌸</div>
+            <h2 class="success-title">Sipariş Oluşturuldu!</h2>
+            <p class="success-msg">Zambakların yola çıkmak için hazır,<br>kalbine doğru yol alıyorlar.</p>
+            <div class="success-detail" id="success-detail"></div>
+            <p class="success-love">&ldquo;Seni seviyorum.&rdquo;</p>
+            <div class="success-hearts">💕</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

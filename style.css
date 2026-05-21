@@ -1,0 +1,525 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&family=Special+Elite&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #060614;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ── Ana Canvas ── */
+#particleCanvas {
+    position: fixed; inset: 0; z-index: 1;
+    pointer-events: none;
+}
+
+/* ── Giriş ── */
+#login-overlay {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; justify-content: center; align-items: center;
+    pointer-events: none;
+}
+
+.glass-card {
+    pointer-events: auto;
+    width: 90%; max-width: 400px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
+    backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255,154,158,0.25);
+    border-radius: 28px; padding: 45px 36px;
+    box-shadow: 0 0 0 1px rgba(255,154,158,0.1), 0 30px 70px rgba(0,0,0,0.6),
+                inset 0 1px 1px rgba(255,255,255,0.15);
+    opacity: 0; transform: scale(0.92);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.glass-card.visible  { opacity: 1; transform: scale(1); }
+.glass-card.hidden   { display: none !important; }
+.glass-card.fade-out { opacity: 0; transform: scale(0.88); pointer-events: none; }
+
+.card-content { text-align: center; }
+
+.lock-icon-container {
+    width: 60px; height: 60px; margin: 0 auto 20px;
+    background: linear-gradient(135deg, rgba(255,107,138,0.2), rgba(192,132,252,0.2));
+    border: 1px solid rgba(255,154,158,0.3); border-radius: 50%;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 1.6rem; box-shadow: 0 0 20px rgba(255,107,138,0.2);
+    animation: pulseIcon 3s infinite ease-in-out;
+}
+@keyframes pulseIcon {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(255,107,138,0.2); }
+    50% { transform: scale(1.05); box-shadow: 0 0 35px rgba(255,107,138,0.4); }
+}
+
+.card-content h2 {
+    font-size: 1.8rem; font-weight: 600; color: #fff; margin-bottom: 12px; letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #ffb7c5, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.card-content > p { font-size: 0.9rem; color: #94a3b8; line-height: 1.65; margin-bottom: 26px; }
+
+#date-input {
+    width: 100%; padding: 16px 20px;
+    background: rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,154,158,0.2); border-radius: 14px;
+    color: #fff; font-size: 1.25rem; letter-spacing: 6px;
+    text-align: center; outline: none; font-family: 'Poppins', sans-serif;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+}
+#date-input::placeholder { color: rgba(255,255,255,0.15); letter-spacing: 2px; font-weight: 300; }
+#date-input:focus {
+    border-color: #ffb7c5; background: rgba(255,107,138,0.08);
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.1), 0 0 25px rgba(255,107,138,0.3);
+    transform: translateY(-2px);
+}
+
+#login-btn {
+    margin-top: 24px; width: 100%; padding: 16px;
+    background: linear-gradient(135deg, #ff6b8a, #c084fc, #ff6b8a);
+    background-size: 200% auto; border: none; border-radius: 14px;
+    color: #fff; font-weight: 600; font-size: 1.05rem; cursor: pointer; letter-spacing: 1px;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 8px 25px rgba(255,107,138,0.4);
+    position: relative; overflow: hidden;
+}
+#login-btn::after {
+    content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+    background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+    transform: skewX(-25deg); animation: shine 3s infinite;
+}
+@keyframes shine { 0% { left: -100%; } 20% { left: 200%; } 100% { left: 200%; } }
+#login-btn:hover { background-position: right center; transform: translateY(-3px); box-shadow: 0 12px 35px rgba(255,107,138,0.55); }
+#login-btn:active { transform: translateY(0); }
+#error-msg { margin-top: 14px; font-size: 0.85rem; color: #ff6b8a; }
+#error-msg.hidden { display: none !important; }
+
+/* ── Scroll Kapsayıcı ── */
+#app-scroll {
+    position: fixed; inset: 0; z-index: 10;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+#app-scroll.hidden { display: none !important; }
+
+/* ── Bölüm 1: Kalp ── */
+#section-heart {
+    height: 100vh; scroll-snap-align: start;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    position: relative; pointer-events: none;
+}
+
+#heart-text {
+    position: absolute;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.6rem, 5.5vw, 3rem);
+    color: #ffb7c5; text-align: center; white-space: nowrap;
+    text-shadow: 0 0 18px rgba(255,107,138,0.8), 0 0 40px rgba(255,107,138,0.4);
+    opacity: 0;
+    transition: opacity 1.8s ease, transform 1.8s ease;
+    pointer-events: none; z-index: 12; width: 90%;
+    left: 50%; transform: translateX(-50%) translateY(18px);
+}
+#heart-text.hidden  { display: none !important; }
+#heart-text.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+#scroll-hint {
+    position: absolute; bottom: 28px; left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,183,197,0.7); font-size: 1.8rem;
+    animation: bounce 1.8s ease-in-out infinite;
+    pointer-events: none; z-index: 12;
+}
+#scroll-hint.hidden { display: none !important; }
+@keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%       { transform: translateX(-50%) translateY(10px); }
+}
+
+/* ── Story Bölümleri ── */
+.story-section {
+    height: 100vh; scroll-snap-align: start;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    background: rgba(6, 6, 20, 0.80);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    position: relative;
+    overflow: hidden;
+}
+
+/* ECG Canvas — bölümün üst kısmında, görsel üzerinde süzülür */
+.ecg-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 90px;
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+.ecg-canvas.active { opacity: 1; }
+
+.story-content {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 20px;
+    padding: 32px 24px;
+    max-width: 480px; width: 90%;
+    position: relative; z-index: 6;
+}
+
+.story-img {
+    width: clamp(140px, 40vw, 230px);
+    opacity: 0; transform: scale(0.88) translateY(20px);
+    transition: opacity 1s ease, transform 1s ease;
+    border-radius: 16px;
+    filter: drop-shadow(0 8px 28px rgba(129, 140, 248, 0.35));
+}
+.story-img.visible { opacity: 1; transform: scale(1) translateY(0); }
+
+.typewriter {
+    font-family: 'Special Elite', cursive;
+    font-size: clamp(0.9rem, 3.2vw, 1.15rem);
+    color: #e2d9f3; text-align: center; line-height: 1.75;
+    min-height: 1.75em; letter-spacing: 0.3px;
+    text-shadow: 0 0 12px rgba(192, 132, 252, 0.3);
+}
+.typewriter.typing::after {
+    content: '|'; color: #c084fc;
+    animation: blink 0.75s step-end infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ── Utility ── */
+.hidden { display: none !important; }
+
+/* ════════════════════════════════════════
+   ÇİÇEK SİPARİŞ SAYFASI
+   ════════════════════════════════════════ */
+#section-order {
+    scroll-snap-align: start;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 6, 20, 0.85);
+    backdrop-filter: blur(6px);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.order-page {
+    width: 92%;
+    max-width: 420px;
+    padding: 24px 0 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Başlık */
+.order-tag {
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    color: #f472b6;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.order-title {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    margin-top: 4px;
+    background: linear-gradient(135deg, #ff6b8a, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.order-sub {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1rem;
+    color: #94a3b8;
+    text-align: center;
+    margin-top: 2px;
+}
+.order-header { text-align: center; }
+
+/* Çiçek Görseli */
+.flower-showcase {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.flower-img {
+    width: clamp(130px, 38vw, 200px);
+    filter: drop-shadow(0 12px 32px rgba(255, 107, 138, 0.45));
+    animation: floatFlower 4s ease-in-out infinite;
+    border-radius: 50%;
+}
+@keyframes floatFlower {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+}
+.flower-badge {
+    background: linear-gradient(135deg, rgba(255,107,138,0.2), rgba(192,132,252,0.2));
+    border: 1px solid rgba(255,107,138,0.4);
+    color: #ffb7c5;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 5px 16px;
+    border-radius: 50px;
+    margin-top: 8px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(8px);
+}
+
+/* Ara Sözler */
+.order-quote {
+    font-family: 'Dancing Script', cursive;
+    font-size: 0.95rem;
+    color: rgba(192, 132, 252, 0.75);
+    text-align: center;
+    padding: 2px 16px;
+    border-left: 2px solid rgba(255,107,138,0.35);
+    border-right: 2px solid rgba(255,107,138,0.35);
+    width: 100%;
+}
+
+/* Bölüm Blokları */
+.order-section-block { width: 100%; }
+.order-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 10px;
+}
+
+/* Buket Seçici */
+.bouquet-selector {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+}
+.bouquet-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: #fff;
+}
+.bouquet-btn:hover {
+    background: rgba(255,107,138,0.12);
+    border-color: rgba(255,107,138,0.4);
+    transform: translateY(-2px);
+}
+.bouquet-btn.active {
+    background: linear-gradient(135deg, rgba(255,107,138,0.2), rgba(192,132,252,0.2));
+    border-color: #ff6b8a;
+    box-shadow: 0 0 20px rgba(255,107,138,0.25);
+}
+.btn-num {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ffb7c5;
+    font-family: 'Poppins', sans-serif;
+}
+.btn-desc {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    text-align: center;
+    font-family: 'Special Elite', cursive;
+}
+.bouquet-btn.active .btn-desc { color: #e2d9f3; }
+
+/* Adres Kutusu */
+.address-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,107,138,0.3);
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+}
+.address-icon { font-size: 1.2rem; }
+.address-text {
+    flex: 1;
+    font-size: 0.92rem;
+    color: #e2d9f3;
+    font-weight: 500;
+}
+.address-sub {
+    display: block;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-family: 'Special Elite', cursive;
+    margin-top: 2px;
+}
+.address-check {
+    color: #4ade80;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Sipariş Butonu */
+.order-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff6b8a 0%, #c084fc 50%, #ff6b8a 100%);
+    background-size: 200% auto;
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background-position 0.4s, transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 6px 28px rgba(255,107,138,0.45);
+    margin-top: 4px;
+}
+.order-btn:hover {
+    background-position: right center;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 36px rgba(255,107,138,0.6);
+}
+.order-btn:active { transform: translateY(0); }
+
+.order-footer-note {
+    font-family: 'Dancing Script', cursive;
+    font-size: 0.95rem;
+    color: rgba(192, 132, 252, 0.6);
+    text-align: center;
+}
+
+/* ════════════════════════════════════════
+   SİPARİŞ ONAY OVERLAY
+   ════════════════════════════════════════ */
+#order-success {
+    position: fixed; inset: 0; z-index: 100;
+    background: radial-gradient(ellipse at center, #1a0025 0%, #060614 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+#order-success.hidden { display: none !important; }
+
+.success-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 40px 28px;
+    text-align: center;
+    max-width: 360px;
+    width: 90%;
+    position: relative;
+    z-index: 2;
+    animation: successIn 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes successIn {
+    from { opacity: 0; transform: scale(0.7) translateY(40px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.success-icon {
+    font-size: 4rem;
+    animation: iconPop 0.6s 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes iconPop {
+    from { opacity: 0; transform: scale(0); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.success-title {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #ff6b8a, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.success-msg {
+    font-size: 1rem;
+    color: #94a3b8;
+    line-height: 1.7;
+}
+
+.success-detail {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,107,138,0.25);
+    border-radius: 16px;
+    padding: 16px 24px;
+    width: 100%;
+    font-size: 0.88rem;
+    color: #e2d9f3;
+    line-height: 1.8;
+}
+
+.success-love {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.5rem;
+    color: #ffb7c5;
+    text-shadow: 0 0 20px rgba(255,107,138,0.6);
+}
+
+.success-hearts {
+    font-size: 2rem;
+    animation: heartBeat 1.2s ease-in-out infinite;
+}
+@keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    14%      { transform: scale(1.3); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.2); }
+    70%      { transform: scale(1); }
+}
+
+/* Uçuşan yapraklar */
+.success-petals {
+    position: fixed; inset: 0; z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+}
+.petal {
+    position: absolute;
+    font-size: 1.2rem;
+    animation: petalFall linear infinite;
+    opacity: 0.8;
+}
+@keyframes petalFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* ── Mobile ── */
+@media (max-width: 380px) {
+    .glass-card { padding: 28px 20px; }
+    .card-content h2 { font-size: 1.35rem; }
+    .typewriter { font-size: 0.88rem; }
+    .bouquet-btn { padding: 12px 6px; }
+    .btn-num { font-size: 1.3rem; }
+}
+
